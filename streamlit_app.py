@@ -129,7 +129,36 @@ st.markdown("""
 # OpenAI 클라이언트 초기화
 @st.cache_resource
 def get_openai_client():
-    api_key = st.secrets["OPENAI_API_KEY"]
+    # secrets.toml 또는 환경 변수에서 API 키 읽기
+    import os
+    
+    api_key = None
+    
+    # 1. secrets.toml에서 시도
+    try:
+        api_key = st.secrets["OPENAI_API_KEY"]
+    except (KeyError, FileNotFoundError):
+        pass
+    
+    # 2. 환경 변수에서 시도
+    if not api_key:
+        api_key = os.getenv("OPENAI_API_KEY")
+    
+    if not api_key:
+        st.error("⚠️ API 키가 설정되지 않았습니다.")
+        st.info("""
+        **로컬 환경:** `.streamlit/secrets.toml` 파일에 다음과 같이 추가하세요:
+        ```
+        OPENAI_API_KEY = "your-api-key-here"
+        ```
+        
+        **Streamlit Cloud:** 앱 설정의 Secrets에 다음을 추가하세요:
+        ```
+        OPENAI_API_KEY = "your-api-key-here"
+        ```
+        """)
+        st.stop()
+    
     return OpenAI(api_key=api_key)
 
 client = get_openai_client()
